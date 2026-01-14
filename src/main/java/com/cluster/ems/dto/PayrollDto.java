@@ -1,21 +1,25 @@
 package com.cluster.ems.dto;
 
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class PayrollDto {
+    private Long checkId;
     private Long employeeId;
     private Double basicSalary;
     private Double bonus;
     private Double deductions;
+    private Double netPay;
+    private LocalDate checkDate;
 
-    // Getters & Setters
-    public Long getEmployeeId() { return employeeId; }
-    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
 
-    public Double getBasicSalary() { return basicSalary; }
-    public void setBasicSalary(Double basicSalary) { this.basicSalary = basicSalary; }
-
-    public Double getBonus() { return bonus; }
-    public void setBonus(Double bonus) { this.bonus = bonus; }
-
-    public Double getDeductions() { return deductions; }
-    public void setDeductions(Double deductions) { this.deductions = deductions; }
 }

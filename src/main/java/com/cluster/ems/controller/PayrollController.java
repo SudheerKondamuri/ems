@@ -1,63 +1,68 @@
 package com.cluster.ems.controller;
 
 import com.cluster.ems.dto.PayrollDto;
-import com.cluster.ems.entity.Payroll;
-import com.cluster.ems.mapper.PayrollMapper;
 import com.cluster.ems.service.PayrollService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api/payrolls")
-@CrossOrigin(origins = "http://localhost:3000") // allow React
 public class PayrollController {
 
-    private final PayrollService payrollService;
-    private final PayrollMapper payrollMapper;
+    @Autowired
+    private PayrollService payrollService;
 
-    public PayrollController(PayrollService payrollService, PayrollMapper payrollMapper) {
-        this.payrollService = payrollService;
-        this.payrollMapper = payrollMapper;
-    }
-
-    // ADD PAYROLL
+    // ✅ Create Payroll
     @PostMapping
-    public ResponseEntity<PayrollDto> addPayroll(@RequestBody PayrollDto dto) {
-        Payroll savedPayroll = payrollService.addPayroll(dto);
-        PayrollDto responseDto = payrollMapper.toDto(savedPayroll);
-        return ResponseEntity.ok(responseDto);
+    public ResponseEntity<PayrollDto> createPayroll(@RequestBody PayrollDto dto) {
+        PayrollDto saved = payrollService.createPayroll(dto);
+        return ResponseEntity.ok(saved);
     }
 
-    // GET ALL PAYROLLS
+    // ✅ Get All Payrolls
     @GetMapping
     public ResponseEntity<List<PayrollDto>> getAllPayrolls() {
-        List<Payroll> payrolls = payrollService.getAllPayrolls(); // service method
-        List<PayrollDto> dtos = payrolls.stream()
-                .map(payrollMapper::toDto)
-                .toList();
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(payrollService.getAllPayrolls());
+    }
+    @GetMapping("/pages")
+    public ResponseEntity<String> testPagination() {
+        return ResponseEntity.ok("Pagination endpoint reached successfully!");
     }
 
+    @GetMapping("/page")
+    public ResponseEntity<Page<PayrollDto>> getPayrollsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "checkDate") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction
+    ) {
+        return ResponseEntity.ok(payrollService.getAllPayrolls(page, size, sortBy, direction));
+    }
+    // ✅ Get Payroll By ID (this matches frontend call)
     @GetMapping("/{id}")
     public ResponseEntity<PayrollDto> getPayrollById(@PathVariable Long id) {
-        Payroll payroll = payrollService.getPayrollById(id);
-        return ResponseEntity.ok(payrollMapper.toDto(payroll));
+        return ResponseEntity.ok(payrollService.getPayrollById(id));
     }
 
-
-    // (optional) UPDATE PAYROLL
+    // ✅ Update Payroll
     @PutMapping("/{id}")
     public ResponseEntity<PayrollDto> updatePayroll(@PathVariable Long id, @RequestBody PayrollDto dto) {
-        Payroll updated = payrollService.updatePayroll(id, dto);
-        return ResponseEntity.ok(payrollMapper.toDto(updated));
+        return ResponseEntity.ok(payrollService.updatePayroll(id, dto));
     }
 
-    // (optional) DELETE PAYROLL
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePayroll(@PathVariable Long id) {
-        payrollService.deletePayroll(id);
-        return ResponseEntity.noContent().build();
+    // ✅ Optional: Get all payrolls for a given employee
+    @GetMapping("/employee/{employeeId}")
+    public ResponseEntity<Page<PayrollDto>> getPayrollsByEmployee(@PathVariable Long employeeId, @RequestParam(defaultValue = "0") int page,
+                                                                  @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(payrollService.getPayrollsByEmployee(employeeId, page , size));
     }
+
+
+
 }

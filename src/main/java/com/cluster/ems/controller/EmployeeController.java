@@ -1,9 +1,11 @@
 package com.cluster.ems.controller;
 
 import com.cluster.ems.dto.EmployeeDto;
+import com.cluster.ems.service.EmployeeService;
 import com.cluster.ems.service.EmployeeServiceImpl;
 import com.cluster.ems.service.EmployeeServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,33 +17,50 @@ import java.util.List;
 @RestController 
 @RequestMapping("/api/employees")
 public class EmployeeController {
+
     @Autowired
-    private EmployeeServiceImpl employeeService;
+    private EmployeeService employeeService;
 
+    // 🟢 Create new employee
     @PostMapping
-    public ResponseEntity<EmployeeDto> createNewEmployee(@RequestBody EmployeeDto employeeDto){
-        EmployeeDto savedEmployee = employeeService.createNewEmployee(employeeDto);
-        return new ResponseEntity<>(savedEmployee, HttpStatus.CREATED);
+    public EmployeeDto createEmployee(@RequestBody EmployeeDto EmployeeDto) {
+        return employeeService.createEmployee(EmployeeDto);
     }
-    @GetMapping
-    public ResponseEntity<List<EmployeeDto>> getAllEmployees(){
-        List<EmployeeDto> allEmployees = employeeService.getAllEmployees();
-        return new ResponseEntity<>(allEmployees,HttpStatus.OK);
-    }
-    @GetMapping("{id}")
-    public ResponseEntity<EmployeeDto> getEmployeeByID(@PathVariable("id") Long employeeId){
-        EmployeeDto employeeByID = employeeService.getEmployeeById(employeeId);
-        return new ResponseEntity<>(employeeByID,HttpStatus.OK);
-    }
-    @PutMapping("{id}")
-    public ResponseEntity<EmployeeDto> updateEmployeeById(@PathVariable("id") Long employeeId, @RequestBody EmployeeDto employeeDto){
-        EmployeeDto employeeById = employeeService.updateEmployeeById(employeeId, employeeDto);
-        return new ResponseEntity<>(employeeById,HttpStatus.OK);
 
+    @GetMapping("/page")
+    public ResponseEntity<Page<EmployeeDto>> getEmployeesPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        return ResponseEntity.ok(employeeService.getAllEmployees(page, size, sortBy, direction));
     }
-    @DeleteMapping("{id}")
-    public ResponseEntity<String> deleteEmployeeById(@PathVariable("id") Long employeeId){
-        employeeService.deleteEmployeeById(employeeId);
-        return new ResponseEntity<>("Employee id " +employeeId + "deleted",HttpStatus.OK);
+//     🟢 Get all employees
+   @GetMapping
+    public List<EmployeeDto> getAllEmployees() {
+        return employeeService.getAllEmployees();
     }
+
+    // 🟢 Get employee by ID
+    @GetMapping("/{id}")
+    public EmployeeDto getEmployeeById(@PathVariable Long id) {
+        return employeeService.getEmployeeById(id);
+    }
+
+    // 🟠 Update employee details
+    @PutMapping("/{id}")
+    public EmployeeDto updateEmployee(@PathVariable Long id, @RequestBody EmployeeDto EmployeeDto) {
+        return employeeService.updateEmployee(id, EmployeeDto);
+    }
+
+    // 🔴 Delete employee
+    @DeleteMapping("/{id}")
+    public String deleteEmployee(@PathVariable Long id) {
+        employeeService.deleteEmployee(id);
+        return "Employee deleted successfully with ID: " + id;
+    }
+
+
+
 }

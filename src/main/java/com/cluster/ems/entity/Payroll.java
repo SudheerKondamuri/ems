@@ -1,13 +1,24 @@
 package com.cluster.ems.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 public class Payroll {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "check_id")
+    private Long checkId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "employee_id", nullable = false)
@@ -18,28 +29,13 @@ public class Payroll {
     private Double deductions;
     private Double netPay;
 
+    @Column(name = "check_date")
+    private LocalDate checkDate = LocalDate.now(); // automatically set when created
+
     @PrePersist
     @PreUpdate
     public void calculateNetPay() {
         this.netPay = (basicSalary + (bonus != null ? bonus : 0)) - (deductions != null ? deductions : 0);
     }
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Employee getEmployee() { return employee; }
-    public void setEmployee(Employee employee) { this.employee = employee; }
-
-    public Double getBasicSalary() { return basicSalary; }
-    public void setBasicSalary(Double basicSalary) { this.basicSalary = basicSalary; }
-
-    public Double getBonus() { return bonus; }
-    public void setBonus(Double bonus) { this.bonus = bonus; }
-
-    public Double getDeductions() { return deductions; }
-    public void setDeductions(Double deductions) { this.deductions = deductions; }
-
-    public Double getNetPay() { return netPay; }
-    public void setNetPay(Double netPay) { this.netPay = netPay; }
 }
